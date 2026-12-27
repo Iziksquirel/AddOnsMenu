@@ -1,0 +1,14 @@
+{
+  "InternalName": "AddOnsMenu",
+  "Name": "AddOns Menu",
+  "Author": "Izik",
+  "Version": "1.2.0",
+  "Description": "Adds an AddOns entry to the game's main menu. Its page lists the plugins that support it, so you can change their options in the game.",
+  "Assembly": "AddOnsMenu.dll",
+  "Tags": [
+    "menu",
+    "options"
+  ],
+  "ApiLevel": 18,
+  "Changelog": "1.2.0: first public version."
+}
