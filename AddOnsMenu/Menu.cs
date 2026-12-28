@@ -16,10 +16,10 @@ internal sealed unsafe class Menu : IDisposable
 {
     private const string ListSig = "55 41 57 41 56 41 55 41 54 56 57 53 48 81 EC 88 00 00 00 48 8D AC 24 80 00 00 00 48 C7 45 00 FE FF FF FF 44 89 C3 48 89 D7 48 89 CE";
     private const long List = 0x1406AF8F0;           // where that is in 0.1.825a; the other addresses below are too
-    private const string NotesKey = "ChaosGate.AddOnsMenu.Notes4";
+    private const string NotesKey = "ChaosGate.AddOnsMenu.Notes5";
 
     // The notes, as in dev/addons_menu.asm
-    private const int Open = 0, Sound = 4, Presses = 8, Queue = 0x10, Page = 0x50, NotesSize = 0x60;
+    private const int Open = 0, Sound = 4, Presses = 8, Queue = 0x10, Page = 0x50, Like = 0x58, Drawn = 0x5C, Scale = 0x60, Wide = 0x64, NotesSize = 0x70;
     private const int BufferSize = 0x4000, Buffers = 4;
 
     // The table at the end of the block: 0 = the notes, else a game address
@@ -33,7 +33,9 @@ internal sealed unsafe class Menu : IDisposable
     private static readonly (int Part, long At)[] MenuPlaces = [(4, 0x1406A5B91), (5, 0x1406E75F0), (1, 0x1406A4769), (2, 0x1406D27F8), (3, 0x1406AFEBB), (0, 0x1406AFBD8)];
 
     private readonly List<CodePatch> _patches = new();
-    private byte* _notes, _pages;
+    private byte* _notes, _pages, _frame;
+    private int _drawn;
+    private double _drawnAt = -1;
     private int _page, _presses;
 
     public bool Added => _patches.Count == MenuPlaces.Length;
@@ -55,6 +57,8 @@ internal sealed unsafe class Menu : IDisposable
         Close();
         Set(Sound, 0);
         _presses = Get(Presses);
+        _drawn = Get(Drawn);
+        Set(Like, 0);
 
         return Put(mem, list);
     }
@@ -67,6 +71,7 @@ internal sealed unsafe class Menu : IDisposable
             if (mem.ReadBytes((nint)(list + at), now) != now.Length || !now.AsSpan().SequenceEqual(want)) return $"different at {at:X}";
         }
         nint Real(long address) => (nint)(list + (address - List));
+        _frame = (byte*)Real(0x1406DD090);
 
         var blocks = (byte[])Code.Menu.Clone();
         int Offset(int i) => BinaryPrimitives.ReadInt32LittleEndian(blocks.AsSpan(i * 4));
@@ -100,6 +105,25 @@ internal sealed unsafe class Menu : IDisposable
     private int Get(int note) => Volatile.Read(ref *(int*)(_notes + note));
     private void Set(int note, int value) => Volatile.Write(ref *(int*)(_notes + note), value);
     private void SetPage(byte* value) => Volatile.Write(ref *(nint*)(_notes + Page), (nint)value);
+
+    /// <summary>
+    /// Looks who draws the menu that the page opens from: Custom HUD turns the game's call for the menu's frame (E8) into a jump (EB).
+    /// Only asked while the page is closed, since Custom HUD gives the menu back when nothing of it shows.
+    /// </summary>
+    public void Match(bool shared)
+    {
+        if (!shared) Set(Like, 0);
+        else if (!IsOpen) Set(Like, *_frame == 0xEB ? 1 : 0);
+    }
+
+    /// <summary>The plugin should draw the page now: the menu scale and if the screen is wide.</summary>
+    public (float Scale, bool Wide)? Own(double now)
+    {
+        var drawn = Get(Drawn);
+        if (drawn != _drawn) (_drawn, _drawnAt) = (drawn, now);
+        if (Get(Like) == 0 || !IsOpen || _drawnAt < 0 || now - _drawnAt > 0.1) return null;
+        return (BitConverter.Int32BitsToSingle(Get(Scale)), Get(Wide) != 0);
+    }
 
     public bool IsOpen => Get(Open) != 0;
 

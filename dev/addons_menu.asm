@@ -9,12 +9,18 @@ N_SOUND   equ 0x04                      ; a menu sound that the plugin asks for
 N_PRESSES equ 0x08                      ; how many button presses were noted
 N_QUEUE   equ 0x10                      ; the last 16 presses: buttons, and with repeats in the upper half
 N_PAGE    equ 0x50                      ; the page to draw, or 0
+N_LIKE    equ 0x58                      ; 1 = the plugin draws it itself, in Custom HUD's look
+N_DRAWN   equ 0x5C                      ; goes up with every frame that the page is on screen
+N_SCALE   equ 0x60                      ; the menu scale and the screen's shape
+N_WIDE    equ 0x64
 ; --- the menu ---
 STATE     equ 0x51D6                    ; 0 = the main menu
 SHOWN     equ 0x5384                    ; FFh while no page such as Items is open
 OPENING   equ 0x51BA                    ; 2 = the menu is open, neither opening nor closing
 WINDOW    equ 0x3408                    ; -1 when no further window is open
 CURSOR    equ 0x45D0                    ; the row of each state, 8 bytes each
+SCALE     equ 0x5198
+WIDE      equ 0x5379
 CODE      equ 0x45                      ; the new entry (Notification Sounds has 40h to 43h, Flash Mail 44h)
 
         dd list, label, help, confirm, input, draw, table - $$     ; offsets for the plugin
@@ -218,7 +224,15 @@ draw:   mov rax, [notes]
         pop rbp
         jmp .game
 
-.show:  mov rsi, r12                    ; rsi, rbx = where to draw, rdi = page
+.show:
+        mov eax, [rbp+SCALE]
+        mov [rsi+N_SCALE], eax
+        movzx eax, byte [rbp+WIDE]
+        mov [rsi+N_WIDE], eax
+        inc dword [rsi+N_DRAWN]
+        cmp dword [rsi+N_LIKE], 0
+        jne .end                        ; the game shows nothing else, as with a window of its own
+        mov rsi, r12                    ; rsi, rbx = where to draw, rdi = page
 .texts: mov ebp, [rdi]
         lea r12, [rdi+0x30]
 .text:  test ebp, ebp

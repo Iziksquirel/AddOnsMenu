@@ -8,7 +8,7 @@ These plugins support it: [Streamer Mode](https://github.com/Iziksquirel/Streame
 
 ## With Custom HUD
 
-While the Custom HUD plugin draws the game's menus, the AddOns entry does not show. Untick "Draw the game menus" in Custom HUD's settings to get it back. Every plugin's own settings still work.
+The entry shows with Custom HUD 0.18.5 or newer. While that plugin draws the game's menus, the AddOns pages are drawn in its look and follow its colors. Without it they look like the game's own menus.
 
 ## For plugin authors
 

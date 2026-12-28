@@ -103,6 +103,10 @@ def menu():
         g=H(); g.i(AN,1); page(g,y,rows); eq(g.call(0x1406E75F0,MENU,OUT,OUT+0x3000)&0xff,1); eq(g.live,{})
         eq(g.log[:-1],[('text',OUT,OUT+0x3000,0x80,a,b,z,c) for a,b,c,z in L]); w=g.log[-1]; eq(w[0],'window'); eq(g.titles,[b'AddOns'])
         for e in w[6]: eq(e[0][0x38:0x44],bytes(12))
+    for like in (0,1):                                                                      # Custom HUD's look: the game draws nothing, and the plugin gets what it needs
+        g=H(); g.i(AN,1); g.i(AN+0x58,like); g.i(MENU+0x5198,0x3fa00000); g.b(MENU+0x5379,1); page(g,56.0,18)
+        for i in (1,2): eq(g.call(0x1406E75F0,MENU,OUT,OUT+0x3000)&0xff,1); eq((g.live,g.i(AN+0x5c),g.i(AN+0x60),g.i(AN+0x64)),({},i,0x3fa00000,1))
+        eq(g.log==[],like==1)
     g=H(); g.i(AN,1); page(g,56.0,18); g.fail=True; eq(g.call(0x1406E75F0,MENU,OUT,OUT+0x3000)&0xff,1); eq([x[0] for x in g.log],['text']*3)
     for o,pg,op in ((0,1,2),(1,0,2),(1,1,3)):
         g=H(); page(g,56.0,18); g.i(AN,o); g.w(MENU+0x51ba,op)

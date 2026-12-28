@@ -1,5 +1,6 @@
 using AddOnsMenuEntry;
 using ChaosGate;
+using Hud = HudLook.Look;
 
 namespace AddOnsMenu;
 
@@ -11,6 +12,7 @@ public sealed class Plugin : IChaosPlugin
     private readonly Pages _pages = new(Addons);
     private bool _tried, _shown;
     private double _redraw;
+    private (string Title, float Y, int Rows, List<Line> Lines)? _page;
     private string _status = "Waiting for the game...";
 
     public bool HasSettings => true;
@@ -46,12 +48,17 @@ public sealed class Plugin : IChaosPlugin
             if (!_menu.Added) _ctx.Notify("AddOns Menu", _status, NotifyKind.Error);
         }
         if (!_menu.Added) return;
+        _menu.Match(Hud.Shared);
 
         var presses = _menu.TakePresses();
         var opened = _menu.IsOpen && !_shown;
         _shown = _menu.IsOpen;
         if (!_shown) return;
-        if (opened) _pages.Start();
+        if (opened)
+        {
+            _pages.Start();
+            _page = null;
+        }
         var now = _ctx.Game.Time;
         var draw = opened || now >= _redraw;
         foreach (var (pressed, repeated) in opened ? [] : presses)
@@ -71,9 +78,17 @@ public sealed class Plugin : IChaosPlugin
         _pages.Update();
         var (title, y, rows, lines) = _pages.Draw();
         _menu.Show(title, y, rows, lines);
+        _page = (_pages.Heading, y, rows, lines);
     }
 
-    public void Draw() { }
+    /// <summary>The page in Custom HUD's look, only while Custom HUD draws the main menu. Without it the game draws the page.</summary>
+    public void Draw()
+    {
+        if (!_menu.Added || !Hud.Shared || _menu.Own(_ctx.Game.Time) is not { } own || _page is not { } page) return;
+        if (Hud.Begin("addonsmenu-page", own.Wide, own.Scale, _ctx.Game.Time))
+            Hud.Page(page.Title, page.Y, page.Rows, page.Lines.Select(l => (l.X, l.Y, l.Color, l.Text)), true);
+        Hud.End();
+    }
 
     public void DrawSettings() => Ui.TextWrapped(_status);
 }

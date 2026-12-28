@@ -17,6 +17,9 @@ internal sealed class Pages(Func<List<Addon>> addons)
     private string[][] _options = [];
     private int _row, _back, _first;
 
+    /// <summary>The title as it is written; the game's title bar has only big letters.</summary>
+    public string Heading => _open?.Title ?? "Options";
+
     public void Start()
     {
         _open = null;
