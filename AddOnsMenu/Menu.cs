@@ -15,7 +15,7 @@ internal readonly record struct Line(float X, float Y, uint Color, string Text);
 internal sealed unsafe class Menu : IDisposable
 {
     private const string ListSig = "55 41 57 41 56 41 55 41 54 56 57 53 48 81 EC 88 00 00 00 48 8D AC 24 80 00 00 00 48 C7 45 00 FE FF FF FF 44 89 C3 48 89 D7 48 89 CE";
-    private const long List = 0x1406AF8F0;           // where that is in 0.1.825a; the other addresses below are too
+    private const long List = 0x1406C2EA0;           // where that is in 0.1.825a; the other addresses below are too
     private const string NotesKey = "ChaosGate.AddOnsMenu.Notes5";
 
     // The notes, as in dev/addons_menu.asm
@@ -25,12 +25,12 @@ internal sealed unsafe class Menu : IDisposable
     // The table at the end of the block: 0 = the notes, else a game address
     private static readonly long[] MenuTable =
     [
-        0, 0x1406A4450, 0x140C0EBC0, 0x141522958, 0x141522960, 0x1414B4F50, 0x140703D60, 0x1407EC800, 0x1407E9FA0, 0x14074EE70, 0x1406127F0, 0x1407F4C70,
-        0x1406AFBE0, 0x1406A476F, 0x1406A4774, 0x1406D2786, 0x1406AFEC2, 0x1406AFF22, 0x1406A5B98, 0x1406E75F5,
+        0, 0x1406B79E0, 0x140C30D30, 0x141545990, 0x141545998, 0x1414D7B90, 0x140716570, 0x1407DE920, 0x1407DC0C0, 0x140761680, 0x14062C350, 0x1407FAAE0,
+        0x1406C3190, 0x1406B7CFF, 0x1406B7D04, 0x1406E6CA6, 0x1406C3472, 0x1406C34D2, 0x1406B9128, 0x1406F9A45,
     ];
 
     // Which part goes where, in the order they are put in. The menu's new entry comes last.
-    private static readonly (int Part, long At)[] MenuPlaces = [(4, 0x1406A5B91), (5, 0x1406E75F0), (1, 0x1406A4769), (2, 0x1406D27F8), (3, 0x1406AFEBB), (0, 0x1406AFBD8)];
+    private static readonly (int Part, long At)[] MenuPlaces = [(4, 0x1406B9121), (5, 0x1406F9A40), (1, 0x1406B7CF9), (2, 0x1406E6D18), (3, 0x1406C346B), (0, 0x1406C3188)];
 
     private readonly List<CodePatch> _patches = new();
     private byte* _notes, _pages, _frame;
@@ -71,7 +71,7 @@ internal sealed unsafe class Menu : IDisposable
             if (mem.ReadBytes((nint)(list + at), now) != now.Length || !now.AsSpan().SequenceEqual(want)) return $"different at {at:X}";
         }
         nint Real(long address) => (nint)(list + (address - List));
-        _frame = (byte*)Real(0x1406DD090);
+        _frame = (byte*)Real(0x1406EFCC1);
 
         var blocks = (byte[])Code.Menu.Clone();
         int Offset(int i) => BinaryPrimitives.ReadInt32LittleEndian(blocks.AsSpan(i * 4));

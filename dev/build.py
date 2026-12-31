@@ -6,11 +6,12 @@ run=lambda *a:subprocess.check_call(a,cwd=here)
 run('nasm','-f','bin','addons_menu.asm','-o','/tmp/am.bin')
 menu=open('/tmp/am.bin','rb').read(); assert len(menu)<=4096
 rd=lambda a,n:d[a-0x140001000+0x400:][:n]                     # all addresses are in the code section, client 0.1.825a
-BASE=0x1406AF8F0
+BASE=0x1406C2EA0
 # What the blocks rely on. None of these overlaps a place that the other addons change.
-M=[('list',0x1406AFBCD,43),('label',0x1406A4769,20),('confirm',0x1406AFEA0,63),('confirm end',0x1406AFF22,31),('help',0x1406D27F4,12),('help text',0x1406D2781,18),
-   ('buttons',0x1406A5B88,34),('window',0x1406E75F0,46),('sound',0x1406A4450,77),('text',0x140703D60,182),('alloc',0x140C0EBC0,16),('list room',0x1414B4F50,16),
-   ('row',0x1407EC800,48),('title',0x1407E9FA0,96),('finish',0x14074EE70,48),('screen',0x1406127F0,48),('draw',0x1407F4C70,48)]
+M=[('list',0x1406C317D,43),('label',0x1406B7CF9,20),('confirm',0x1406C3450,63),('confirm end',0x1406C34D2,31),('help',0x1406E6D14,12),('help text',0x1406E6CA1,18),
+   ('buttons',0x1406B9118,34),('window',0x1406F9A40,46),('sound',0x1406B79E0,77),('text',0x140716570,182),('alloc',0x140C30D30,16),('list room',0x1414D7B90,16),
+   ('row',0x1407DE920,48),('title',0x1407DC0C0,96),('finish',0x140761680,48),('screen',0x14062C350,48),('draw',0x1407FAAE0,48)]
+P={'Menu':[('list',0,0x1406C3188),('label',1,0x1406B7CF9),('help',2,0x1406E6D18),('confirm',3,0x1406C346B),('buttons',4,0x1406B9121),('window',5,0x1406F9A40)]}
 hx=lambda x:', '.join(f'0x{c:02X}' for c in x)
 rows=lambda x,p,n=24:(',\n'+p).join(hx(x[i:i+n]) for i in range(0,len(x),n))
 def part(name,what,b,sites): return '''    /// <summary>%s. Starts with the offsets of its parts and of the table of game addresses.</summary>
